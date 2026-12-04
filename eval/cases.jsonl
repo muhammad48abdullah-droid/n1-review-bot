@@ -1,0 +1,40 @@
+{"id": 1, "label": "n_plus_one", "note": "FK access in loop, no select_related", "code": "for o in Order.objects.all():\n    print(o.customer.name)"}
+{"id": 2, "label": "n_plus_one", "note": "query inside loop", "code": "for u in users:\n    posts = Post.objects.filter(author=u)"}
+{"id": 3, "label": "n_plus_one", "note": "count query inside loop", "code": "for c in Category.objects.all():\n    n = Product.objects.filter(category=c).count()"}
+{"id": 4, "label": "n_plus_one", "note": "FK access in list comprehension", "code": "names = [o.customer.name for o in Order.objects.all()]"}
+{"id": 5, "label": "ok", "note": "select_related already applied", "code": "for o in Order.objects.select_related('customer'):\n    print(o.customer.name)"}
+{"id": 6, "label": "ok", "note": "prefetch_related applied", "code": "for a in Author.objects.prefetch_related('books'):\n    print(a.books.all())"}
+{"id": 7, "label": "ok", "note": "query outside the loop", "code": "posts = Post.objects.filter(published=True)\nfor p in posts:\n    print(p.title)"}
+{"id": 8, "label": "ok", "note": "plain list, no ORM", "code": "for x in [1, 2, 3]:\n    print(x * 2)"}
+{"id": 9, "label": "ok", "note": "values() returns dicts, no related hits", "code": "for row in Order.objects.values('id', 'total'):\n    print(row['total'])"}
+{"id": 10, "label": "ok", "note": "tricky: select_related set on earlier line", "code": "qs = Order.objects.select_related('customer')\nfor o in qs:\n    print(o.customer.name)"}
+{"id": 11, "label": "n_plus_one", "note": ".get() inside loop", "code": "for item in items:\n    p = Product.objects.get(id=item.product_id)"}
+{"id": 12, "label": "n_plus_one", "note": ".exists() inside loop", "code": "for u in User.objects.all():\n    if Profile.objects.filter(user=u).exists():\n        print(u.id)"}
+{"id": 13, "label": "n_plus_one", "note": "related manager in nested loop, no prefetch", "code": "for a in Author.objects.all():\n    for b in a.books.all():\n        print(b.title)"}
+{"id": 14, "label": "n_plus_one", "note": "nested loops, query in outer loop body", "code": "for c in Category.objects.all():\n    for p in Product.objects.filter(category=c):\n        print(p.name)"}
+{"id": 15, "label": "n_plus_one", "note": "FK access after filter, no select_related", "code": "for o in Order.objects.filter(status='paid'):\n    print(o.customer.email)"}
+{"id": 16, "label": "n_plus_one", "note": "hard for rules: serializer touches FK, view queryset not shown", "code": "class OrderSerializer(serializers.ModelSerializer):\n    owner_name = serializers.SerializerMethodField()\n\n    def get_owner_name(self, obj):\n        return obj.owner.name"}
+{"id": 17, "label": "n_plus_one", "note": ".get() inside list comprehension", "code": "titles = [Post.objects.get(pk=i).title for i in post_ids]"}
+{"id": 18, "label": "n_plus_one", "note": "update query inside loop", "code": "for p in Product.objects.all():\n    Stock.objects.filter(product=p).update(qty=0)"}
+{"id": 19, "label": "n_plus_one", "note": "reverse relation count per row", "code": "for o in Order.objects.all():\n    print(o.items.count())"}
+{"id": 20, "label": "n_plus_one", "note": "M2M manager per row, no prefetch", "code": "for post in Post.objects.all():\n    tags = post.tags.all()"}
+{"id": 21, "label": "ok", "note": "prefetch_related set on earlier line", "code": "qs = Author.objects.prefetch_related('books')\nfor a in qs:\n    for b in a.books.all():\n        print(b.title)"}
+{"id": 22, "label": "ok", "note": "select_related chained after filter", "code": "for o in Order.objects.filter(status='paid').select_related('customer'):\n    print(o.customer.email)"}
+{"id": 23, "label": "ok", "note": "loop uses only the model's own fields", "code": "for o in Order.objects.all():\n    print(o.total)"}
+{"id": 24, "label": "ok", "note": "in_bulk used instead of per-item queries", "code": "products = Product.objects.in_bulk(ids)\nfor i in ids:\n    print(products[i].name)"}
+{"id": 25, "label": "ok", "note": "iterating a plain list from a function", "code": "for item in get_items():\n    print(item['name'])"}
+{"id": 26, "label": "ok", "note": "single query using __in, then loop", "code": "user_ids = {u.id for u in users}\nposts = Post.objects.filter(author_id__in=user_ids)\nfor p in posts:\n    print(p.title)"}
+{"id": 27, "label": "ok", "note": "bulk_create outside any query loop", "code": "Product.objects.bulk_create([Product(name=n) for n in names])"}
+{"id": 28, "label": "ok", "note": "values_list flat, no related hits", "code": "for pk in Post.objects.values_list('id', flat=True):\n    print(pk)"}
+{"id": 29, "label": "ok", "note": "select_related with multiple relations", "code": "for o in Order.objects.select_related('customer', 'shipping'):\n    print(o.customer.name, o.shipping.city)"}
+{"id": 30, "label": "ok", "note": "tricky: Prefetch object with custom queryset", "code": "for a in Author.objects.prefetch_related(Prefetch('books', queryset=Book.objects.filter(published=True))):\n    print(a.books.all())"}
+{"id": 31, "label": "ok", "note": "iterating a dict, no ORM", "code": "for k, v in config.items():\n    print(k, v)"}
+{"id": 32, "label": "ok", "note": "tricky: customer_id is a plain column, no query", "code": "for o in Order.objects.all():\n    print(o.customer_id)"}
+{"id": 33, "label": "ok", "note": "annotate, count computed in the single query", "code": "for c in Category.objects.annotate(n=Count('product')):\n    print(c.n)"}
+{"id": 34, "label": "ok", "note": "only() with the model's own fields", "code": "for o in Order.objects.only('id', 'total'):\n    print(o.total)"}
+{"id": 35, "label": "ok", "note": "single get outside any loop", "code": "customer = Customer.objects.get(pk=1)\nprint(customer.name)"}
+{"id": 36, "label": "ok", "note": "debatable: query in loop over 2 fixed items (bounded, 2 queries)", "code": "for status in ['paid', 'pending']:\n    n = Order.objects.filter(status=status).count()"}
+{"id": 37, "label": "ok", "note": "comprehension with no ORM", "code": "squares = [x * x for x in range(10)]"}
+{"id": 38, "label": "ok", "note": "tricky: select_related inside a helper function", "code": "def get_orders():\n    return Order.objects.select_related('customer')\n\nfor o in get_orders():\n    print(o.customer.name)"}
+{"id": 39, "label": "ok", "note": "exists check outside any loop", "code": "if User.objects.filter(email=email).exists():\n    print('taken')"}
+{"id": 40, "label": "ok", "note": "list() evaluates once, loop uses own fields", "code": "orders = list(Order.objects.all())\nfor o in orders:\n    print(o.total)"}
