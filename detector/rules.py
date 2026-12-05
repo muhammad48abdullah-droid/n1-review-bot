@@ -53,12 +53,12 @@ def _loop_bodies(tree):
                 yield names, gen.iter, elt + list(gen.ifs), node.lineno
 
 
-def detect(code):
-    """Return {'flagged': bool, 'line': int|None, 'rule': 'A'|'B'|None}."""
+def find_issues(code):
+    """Return a list of findings: {'line', 'loop_line', 'rule'}, at most one per loop, deduplicated by line."""
     try:
         tree = ast.parse(code)
     except SyntaxError:
-        return {"flagged": False, "line": None, "rule": None}
+        return []
 
     # Track variables assigned from a queryset that already has eager loading
     eager_vars = set()
@@ -68,12 +68,23 @@ def detect(code):
                 if isinstance(t, ast.Name):
                     eager_vars.add(t.id)
 
+    issues, seen = [], set()
+
+    def add(line, loop_line, rule):
+        if line not in seen:
+            seen.add(line)
+            issues.append({"line": line, "loop_line": loop_line, "rule": rule})
+
     for loop_vars, iter_node, body, lineno in _loop_bodies(tree):
+        found = False
         # Rule A: ORM query call inside a loop body
         for stmt in body:
             for sub in ast.walk(stmt):
-                if _is_orm_query(sub):
-                    return {"flagged": True, "line": getattr(sub, "lineno", lineno), "rule": "A"}
+                if not found and _is_orm_query(sub):
+                    add(getattr(sub, "lineno", lineno), lineno, "A")
+                    found = True
+        if found:
+            continue
 
         # Rule B: related-field / related-manager access on the loop variable
         eager = _has_eager(iter_node) or (
@@ -83,10 +94,20 @@ def detect(code):
         for stmt in body:
             for sub in ast.walk(stmt):
                 # o.customer.name  -> Attribute(Attribute(Name(o), 'customer'), 'name')
-                if (isinstance(sub, ast.Attribute)
+                if (not found
+                        and isinstance(sub, ast.Attribute)
                         and isinstance(sub.value, ast.Attribute)
                         and isinstance(sub.value.value, ast.Name)
                         and sub.value.value.id in loop_vars
                         and not sub.value.attr.endswith("_id")):
-                    return {"flagged": True, "line": sub.lineno, "rule": "B"}
-    return {"flagged": False, "line": None, "rule": None}
+                    add(sub.lineno, lineno, "B")
+                    found = True
+    return sorted(issues, key=lambda i: i["line"])
+
+
+def detect(code):
+    """Return {'flagged': bool, 'line': int|None, 'rule': 'A'|'B'|None} for the first finding."""
+    issues = find_issues(code)
+    if not issues:
+        return {"flagged": False, "line": None, "rule": None}
+    return {"flagged": True, "line": issues[0]["line"], "rule": issues[0]["rule"]}
