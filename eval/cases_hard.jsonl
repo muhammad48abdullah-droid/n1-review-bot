@@ -1,0 +1,25 @@
+{"id": 41, "label": "n_plus_one", "note": "related object copied to a variable first, then read", "code": "for o in Order.objects.all():\n    c = o.customer\n    print(c.name)"}
+{"id": 42, "label": "n_plus_one", "note": "loop over a helper's queryset, FK access per row", "code": "def recent_orders():\n    return Order.objects.filter(status='paid')\n\nfor o in recent_orders():\n    send(o.customer.email)"}
+{"id": 43, "label": "n_plus_one", "note": "prefetch_related on the wrong relation, customer still lazy", "code": "for o in Order.objects.prefetch_related('items'):\n    print(o.customer.name)"}
+{"id": 44, "label": "n_plus_one", "note": "class-based view context, FK access over object_list", "code": "class OrderList(ListView):\n    model = Order\n\n    def get_context_data(self, **kwargs):\n        ctx = super().get_context_data(**kwargs)\n        ctx['tiers'] = [o.customer.tier for o in ctx['object_list']]\n        return ctx"}
+{"id": 45, "label": "n_plus_one", "note": "get() per id in a helper function", "code": "def sync(ids):\n    for i in ids:\n        obj = Item.objects.get(pk=i)\n        obj.refresh()"}
+{"id": 46, "label": "n_plus_one", "note": "dict comprehension with related manager count per row", "code": "counts = {a.id: a.books.count() for a in Author.objects.all()}"}
+{"id": 47, "label": "n_plus_one", "note": "select_related covers customer but not customer.address", "code": "for o in Order.objects.select_related('customer'):\n    print(o.customer.address.city)"}
+{"id": 48, "label": "n_plus_one", "note": "async for with FK access", "code": "async def notify():\n    async for o in Order.objects.all():\n        await send(o.customer.email)"}
+{"id": 49, "label": "n_plus_one", "note": "DRF serializer source across FK, viewset queryset has no select_related", "code": "class BookSerializer(serializers.ModelSerializer):\n    author_name = serializers.CharField(source='author.name')\n\nclass BookViewSet(viewsets.ModelViewSet):\n    queryset = Book.objects.all()\n    serializer_class = BookSerializer"}
+{"id": 50, "label": "n_plus_one", "note": "admin list_display method reads FK, no list_select_related", "code": "class OrderAdmin(admin.ModelAdmin):\n    list_display = ('id', 'customer_name')\n\n    def customer_name(self, obj):\n        return obj.customer.name"}
+{"id": 51, "label": "n_plus_one", "note": "reverse one-to-one access per row", "code": "for u in User.objects.all():\n    print(u.profile.bio)"}
+{"id": 52, "label": "n_plus_one", "note": "query on a stored queryset variable inside the loop", "code": "orders = Order.objects.filter(open=True)\nfor c in customers:\n    c.total = orders.filter(customer=c).count()"}
+{"id": 53, "label": "ok", "note": "prefetch with to_attr", "code": "for a in Author.objects.prefetch_related(Prefetch('books', to_attr='cached_books')):\n    print(len(a.cached_books))"}
+{"id": 54, "label": "ok", "note": "query inside loop but runs at most once (break)", "code": "for u in users:\n    if u.is_admin:\n        admin = Profile.objects.get(user=u)\n        break"}
+{"id": 55, "label": "ok", "note": "one query into a dict, then lookups in the loop", "code": "by_id = {c.id: c for c in Customer.objects.all()}\nfor o in orders:\n    print(by_id[o.customer_id].name)"}
+{"id": 56, "label": "ok", "note": "select_related added on a second line", "code": "qs = Order.objects.filter(open=True)\nqs = qs.select_related('customer')\nfor o in qs:\n    print(o.customer.name)"}
+{"id": 57, "label": "ok", "note": "compares the FK id, no related fetch", "code": "for o in Order.objects.all():\n    if o.customer_id == target_id:\n        print(o.id)"}
+{"id": 58, "label": "ok", "note": "single annotated query, loop over dict rows", "code": "totals = Order.objects.values('customer_id').annotate(t=Sum('total'))\nfor row in totals:\n    print(row['customer_id'], row['t'])"}
+{"id": 59, "label": "ok", "note": "select_related with double-underscore path", "code": "for o in Order.objects.select_related('customer__address'):\n    print(o.customer.address.city)"}
+{"id": 60, "label": "ok", "note": "sliced queryset, own fields only", "code": "for o in Order.objects.all()[:10]:\n    print(o.total)"}
+{"id": 61, "label": "ok", "note": "loop over request data, no database", "code": "for item in request.data['items']:\n    validate(item)"}
+{"id": 62, "label": "ok", "note": "bulk_update after the loop", "code": "for o in orders:\n    o.status = 'done'\nOrder.objects.bulk_update(orders, ['status'])"}
+{"id": 63, "label": "ok", "note": "cache.get in a loop is not an ORM query", "code": "for k in keys:\n    v = cache.get(k)"}
+{"id": 64, "label": "ok", "note": "dict.get in a loop is not an ORM query", "code": "for k in keys:\n    v = settings_map.get(k)"}
+{"id": 65, "label": "ok", "note": "prefetch_related_objects applied before the loop", "code": "prefetch_related_objects(orders, 'items')\nfor o in orders:\n    for i in o.items.all():\n        print(i.sku)"}

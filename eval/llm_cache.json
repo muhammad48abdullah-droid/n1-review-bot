@@ -1,0 +1,327 @@
+{
+ "ad2f98bfca5a195af3ad5d1c231c62b9ef2c43f6860474068ba9b642f6b4f414": {
+  "verdict": "n_plus_one",
+  "reason": "The loop accesses the 'customer' foreign key for every order, triggering a separate database query per iteration.",
+  "suggested_fix": "Order.objects.select_related('customer')"
+ },
+ "9555c1cc0aed53d8b2ab7368f6794a272e4e14e1cbb028be04dab2e34a61d1b9": {
+  "verdict": "n_plus_one",
+  "reason": "The loop executes a database query for every user to fetch their posts.",
+  "suggested_fix": "Use prefetch_related('post_set') on the users queryset and access u.post_set.all() inside the loop."
+ },
+ "56d1bfc0e4b44c14eaa63c0da58cf9336af635fee98dfd8f288829845261bfd9": {
+  "verdict": "n_plus_one",
+  "reason": "The code executes a count query for every category in the loop instead of using annotation.",
+  "suggested_fix": "Category.objects.annotate(product_count=Count('product'))"
+ },
+ "df7d0599e5f192c2a2db9d5662ed5035b1515a69ffca4361cf2ca50ee3fdbd00": {
+  "verdict": "n_plus_one",
+  "reason": "Accessing o.customer inside the list comprehension triggers a database query for each Order object.",
+  "suggested_fix": "Order.objects.select_related('customer')"
+ },
+ "c9db35cf0b7650139b6ca132ac4c52d98983fd05b3d5512d29b3f02a7821e9c0": {
+  "verdict": "ok",
+  "reason": "The customer relation is already eager-loaded using select_related.",
+  "suggested_fix": ""
+ },
+ "c8688127203ea2580bcee750ea5238667d7512151628fbae4ef7a98c2441c88b": {
+  "verdict": "ok",
+  "reason": "The prefetch_related('books') call already loads all related books into memory, so accessing a.books.all() does not trigger additional database queries.",
+  "suggested_fix": ""
+ },
+ "457af35d21c43262ea7323d9fd1eb07c1d6e9bd30613ef3754b193ad3667b5ee": {
+  "verdict": "ok",
+  "reason": "The code only accesses the 'title' field, which is a column on the Post model itself and does not trigger additional database queries.",
+  "suggested_fix": ""
+ },
+ "41715838cf7b47896a6691babeb99a74d2c0278be8096697dbc053b1185a86a9": {
+  "verdict": "ok",
+  "reason": "The loop iterates over a static list of integers and does not perform any database operations.",
+  "suggested_fix": ""
+ },
+ "3521ea74cc9a7d9811f9ab1d15ce52ca5cce0b5701007a6d7305ace0d9135034": {
+  "verdict": "ok",
+  "reason": "The code accesses only fields already fetched in the initial query, so no additional database queries are triggered.",
+  "suggested_fix": ""
+ },
+ "e3cb9bb0984c7acf5f321c43c2a616690f2aa123c7dae9476043943e8a03c719": {
+  "verdict": "ok",
+  "reason": "The customer relation is already eager-loaded using select_related.",
+  "suggested_fix": ""
+ },
+ "4252f55b2fcf57daf832aa35c811c08c4ade899649db31cc380043e2d25af656": {
+  "verdict": "n_plus_one",
+  "reason": "The code executes a database query inside a loop for every item in the collection.",
+  "suggested_fix": "Fetch all products beforehand using Product.objects.filter(id__in=[i.product_id for i in items]) and map them by ID."
+ },
+ "14ebd4f6eb3d88c3adc0d21c5938f833078f514e195afd0ab0c5ec34bb419548": {
+  "verdict": "n_plus_one",
+  "reason": "The loop executes a separate database query for every user to check for the existence of a related profile.",
+  "suggested_fix": "Use User.objects.annotate(has_profile=Exists(Profile.objects.filter(user=OuterRef('pk')))) and filter by has_profile."
+ },
+ "dae53e318d91eaba910e7c21db3f8c59556045ac8063eae05f8945da1dd25bc5": {
+  "verdict": "n_plus_one",
+  "reason": "The code executes one query for authors and an additional query for each author to fetch their related books.",
+  "suggested_fix": "Author.objects.prefetch_related('books')"
+ },
+ "34a7d3a781898b2c1c542a5d7ff1edd86ce5661537d03227767009da21b0bea3": {
+  "verdict": "n_plus_one",
+  "reason": "The code executes a new database query for products for every category in the loop.",
+  "suggested_fix": "Use prefetch_related('product_set') on the Category queryset and iterate over c.product_set.all()."
+ },
+ "dae08a9b55b0dd1f8fda69fdb23eec53da73b815fc8c45d59b97a6a2a8f4cf84": {
+  "verdict": "n_plus_one",
+  "reason": "Accessing o.customer inside the loop triggers a database query for each order.",
+  "suggested_fix": "Order.objects.filter(status='paid').select_related('customer')"
+ },
+ "ca76b86510068f4ed7985711d08347b858718e80ed94a9dea54e82af38feb775": {
+  "verdict": "n_plus_one",
+  "reason": "The SerializerMethodField accesses the related 'owner' object for every instance in the queryset, triggering a database query per row.",
+  "suggested_fix": "Use 'queryset = Order.objects.select_related('owner')' in the view or serializer's queryset."
+ },
+ "f08f96b15371e49550f40ca3213978b6c5e240dea733836b827ae490d2209cc1": {
+  "verdict": "n_plus_one",
+  "reason": "The list comprehension executes a separate database query for every ID in post_ids.",
+  "suggested_fix": "Post.objects.filter(pk__in=post_ids).values_list('title', flat=True)"
+ },
+ "59bb9f67aa5353e2b75bd7b723cfab715367811dac401f4c2aa7cc57d595e828": {
+  "verdict": "n_plus_one",
+  "reason": "The code executes one query to fetch products and then performs an individual update query for every product in the loop.",
+  "suggested_fix": "Stock.objects.filter(product__in=Product.objects.all()).update(qty=0)"
+ },
+ "40959e5b22e0a411602ba4c7c531e69961bd0ec0fffd7febf34cd5455bf570b4": {
+  "verdict": "n_plus_one",
+  "reason": "The .count() method on a related manager triggers a database query for every iteration of the loop.",
+  "suggested_fix": "Use .annotate(items_count=Count('items')) on the queryset and access o.items_count."
+ },
+ "0a2611678cb216b621d1c889b1ff4bc99d200c0c15e92284694506dad025989a": {
+  "verdict": "n_plus_one",
+  "reason": "The loop executes a new database query to fetch tags for every post instance.",
+  "suggested_fix": "Use Post.objects.prefetch_related('tags') to fetch all tags in a single additional query."
+ },
+ "9536ad94afa21f0b3aacef67afee7d46ea1de39d94a35a3af415acd07fe76e29": {
+  "verdict": "ok",
+  "reason": "The prefetch_related('books') call correctly eager loads the related objects, preventing additional queries during the loop.",
+  "suggested_fix": ""
+ },
+ "b931461115112cb3b329b2447fb9f81dbc826400c254a3a824418dc8ac48c468": {
+  "verdict": "ok",
+  "reason": "The customer relation is already eager-loaded using select_related.",
+  "suggested_fix": ""
+ },
+ "245d37ef4a948adc0138f1a99bc84725ab7f5287882a120e6e3f77924d27562e": {
+  "verdict": "ok",
+  "reason": "The 'total' field is a column on the Order model itself, so no additional database queries are triggered.",
+  "suggested_fix": ""
+ },
+ "fce0cdee72b694c54bf79e50b9f1f8251260f0d8e0382df80e6b535b27694453": {
+  "verdict": "ok",
+  "reason": "The in_bulk method fetches all requested products in a single query, and accessing the name attribute does not trigger additional database hits.",
+  "suggested_fix": ""
+ },
+ "fd5a578a25d2b434bfb0448a363f4c0a2d36bf1959c4fa8155d145401c2d65f3": {
+  "verdict": "ok",
+  "reason": "The code accesses a dictionary key which does not trigger a database query.",
+  "suggested_fix": ""
+ },
+ "f5b1ccfbc8435aacb5738869abf58470743023c8c029b4ac8098b3d1ab5e704b": {
+  "verdict": "ok",
+  "reason": "The loop only accesses the 'title' field, which is already present on the Post objects retrieved in the initial query.",
+  "suggested_fix": ""
+ },
+ "4a60f400d3f92beb081283231085e2dbd6a1aee410dd22b8be358aba78d694c5": {
+  "verdict": "ok",
+  "reason": "bulk_create is an optimized method that performs a single database insert for the entire list.",
+  "suggested_fix": ""
+ },
+ "6b2f0fa128e5aefe6df830658cbd133b9ec4b3f4a022a93f1ab05efe54a20f54": {
+  "verdict": "ok",
+  "reason": "The loop only accesses the primary key which is already retrieved by the initial values_list query.",
+  "suggested_fix": ""
+ },
+ "790e560d625ce9cef2dc92346ede6d041d90b8a055457ed21e7f4d12602b7ad1": {
+  "verdict": "ok",
+  "reason": "The related objects 'customer' and 'shipping' are already eager-loaded via select_related.",
+  "suggested_fix": ""
+ },
+ "bce19a5ecc38a4c703c508ed1d192dc2965d566d3f0444389a47184957dd58ce": {
+  "verdict": "ok",
+  "reason": "The prefetch_related call correctly fetches the filtered books for all authors in a single additional query.",
+  "suggested_fix": ""
+ },
+ "29f926394d3a35c55d38b4e03e9f652a3f28abf99dab2b28ec8fa31449708485": {
+  "verdict": "ok",
+  "reason": "The code iterates over a dictionary and performs no database operations.",
+  "suggested_fix": ""
+ },
+ "454f68988771871eedeaddec8d5f9f7f6010b33f89a176f0bcb3aef9ebfdcfd4": {
+  "verdict": "ok",
+  "reason": "The code accesses the customer_id field directly on the Order model, which is a database column and does not trigger an additional query.",
+  "suggested_fix": ""
+ },
+ "b5a06c75eafd9caccfc1d2bf4e7312d2a3f28ed5ada69cbf6b4b22b57df59a48": {
+  "verdict": "ok",
+  "reason": "The count is already calculated in the initial query via annotation, so no additional database queries are triggered inside the loop.",
+  "suggested_fix": ""
+ },
+ "f98458fca77249cabdc3f38d69209f730f1f0e53e16deb26f790dd8aad70d831": {
+  "verdict": "ok",
+  "reason": "The loop only accesses the 'total' field, which is already fetched in the initial query.",
+  "suggested_fix": ""
+ },
+ "6586ba3eca18568020107f4c5a2de808176fe80b38fdc042b7f075aa86d3e4a9": {
+  "verdict": "ok",
+  "reason": "The code fetches a single object and accesses a field on that object, which does not involve a loop or related object lookups.",
+  "suggested_fix": ""
+ },
+ "65e7ab93728a80f51d2c9a9b4c0571d88fc46c8c6a30b404b2aa5a21dfbac5a7": {
+  "verdict": "ok",
+  "reason": "The loop runs a fixed number of times regardless of the data size, and each query is an independent aggregate count.",
+  "suggested_fix": ""
+ },
+ "99524d071f25c166102a54bc7a73d4005936e63d0046a23ae7bad178710c4d1e": {
+  "verdict": "ok",
+  "reason": "The code performs a list comprehension on a range of integers and does not interact with the database.",
+  "suggested_fix": ""
+ },
+ "2fb3ee5945722af66f6f93b1d254664481bb09f8a5aed538e54ad3aa1f8ef76c": {
+  "verdict": "ok",
+  "reason": "The select_related('customer') call already performs a SQL JOIN to fetch the customer data in the initial query.",
+  "suggested_fix": ""
+ },
+ "bd910b958d020af5cf0af18dc2895b3597f3fe6c3c9843d536e9d86482ab93ed": {
+  "verdict": "ok",
+  "reason": "The code performs a single exists() query and does not iterate over a collection.",
+  "suggested_fix": ""
+ },
+ "1bde21a617a0bcb4c118246101ed39a9e75f9f0a9585d397d75e56fafb1984c6": {
+  "verdict": "ok",
+  "reason": "The 'total' field is a column on the Order model itself, so no additional database queries are triggered inside the loop.",
+  "suggested_fix": ""
+ },
+ "b6f7ed734a59eb3e3e5358aee7dddaf6b2c102d9019ff67919b0a43836e1d50f": {
+  "verdict": "n_plus_one",
+  "reason": "Accessing o.customer inside the loop triggers a database query for each order.",
+  "suggested_fix": "Order.objects.select_related('customer')"
+ },
+ "5b4234ec83518a263f29243b59e00d5a4552439401266eb70a25cceb1467ce7a": {
+  "verdict": "n_plus_one",
+  "reason": "The loop accesses o.customer for every order, triggering a database query per iteration.",
+  "suggested_fix": "Order.objects.filter(status='paid').select_related('customer')"
+ },
+ "d1d742a5930838ed84278209bdd96d74ec21abd8cdc41eb3971fc5063a6f5b42": {
+  "verdict": "n_plus_one",
+  "reason": "The code accesses the 'customer' foreign key for each order, which triggers a database query per iteration because it was not eager-loaded.",
+  "suggested_fix": "Order.objects.select_related('customer').prefetch_related('items')"
+ },
+ "aab684f84b5d572a170657497489882600d989013e41d6ec4f84c9d449cf1dc4": {
+  "verdict": "n_plus_one",
+  "reason": "Accessing o.customer.tier inside a list comprehension triggers a database query for each order's customer.",
+  "suggested_fix": "Override get_queryset to use .select_related('customer')"
+ },
+ "ad483b6c278a0275b3d9587d1ca36745029a1a3bbb8bf820a52e275b36291985": {
+  "verdict": "n_plus_one",
+  "reason": "The loop executes a database query for every ID in the list instead of fetching them in a single batch.",
+  "suggested_fix": "Use Item.objects.filter(pk__in=ids) to fetch all objects at once."
+ },
+ "d4829e0fc1486f51ea52ca20f73b72ae59b01a867fa37ce9f1c8aab9d6a62dbc": {
+  "verdict": "n_plus_one",
+  "reason": "The .count() method on a related manager triggers a separate database query for each author in the loop.",
+  "suggested_fix": "Author.objects.annotate(book_count=Count('books'))"
+ },
+ "c89d3848923a0dc5e0f526c4d11dada8008cc3d090b3b1ee1ba41cc34afc5c38": {
+  "verdict": "n_plus_one",
+  "reason": "The code accesses the 'address' relation for each order, which is not included in the select_related call.",
+  "suggested_fix": "Order.objects.select_related('customer__address')"
+ },
+ "d7dd11ea83c53ab1aa8875adf386bfb997f2f128d8ba0152f2f67313fcfbf2c0": {
+  "verdict": "n_plus_one",
+  "reason": "The loop accesses o.customer for every order, triggering a database query per iteration.",
+  "suggested_fix": "Order.objects.select_related('customer')"
+ },
+ "dc366f8ff15994251687feb0e341a5e851ce8fe01c882d64be3af5a1829a3f20": {
+  "verdict": "n_plus_one",
+  "reason": "The serializer accesses the author relation for every book in the queryset without using select_related.",
+  "suggested_fix": "Add .select_related('author') to the queryset in the BookViewSet."
+ },
+ "0d22599d5e30beaf14a02f8eb4b57cb7f8f1290a79d4906128b4b447fd738786": {
+  "verdict": "n_plus_one",
+  "reason": "The customer_name method accesses the related customer object for every row in the list view, causing an N+1 query issue.",
+  "suggested_fix": "Add 'list_select_related = (\"customer\",)' to the OrderAdmin class."
+ },
+ "5b7d123f0b7308158fcccb8088981c73f7303343c10c9a1c7207f11831fd9716": {
+  "verdict": "n_plus_one",
+  "reason": "Accessing u.profile inside the loop triggers a separate database query for each user.",
+  "suggested_fix": "User.objects.select_related('profile')"
+ },
+ "0938e156e213e9a656eec96f7755dc805bbd87045ad5675e4ad2bca65cf19640": {
+  "verdict": "n_plus_one",
+  "reason": "The loop executes a count query for every customer in the collection.",
+  "suggested_fix": "Use annotate(total=Count('order', filter=Q(order__open=True))) on the customers queryset."
+ },
+ "172b191b29f5117ccb70a425d0e2727f266c68585cc5db56006a70ffe2833e79": {
+  "verdict": "ok",
+  "reason": "The code uses prefetch_related to load the books into a cached attribute, so accessing len(a.cached_books) does not trigger additional database queries.",
+  "suggested_fix": ""
+ },
+ "69083d32b4cc4d4eb1ca5569a3d47c1d1d4578808e0bdaa2a81b14fec740cf28": {
+  "verdict": "ok",
+  "reason": "The loop contains a break statement, meaning at most one additional query is executed regardless of the number of users.",
+  "suggested_fix": ""
+ },
+ "535fbdf8401ccafb66c63a724da692bd4fade730612e0ddc1a827c8a8c6c5521": {
+  "verdict": "ok",
+  "reason": "The code fetches all customers into a dictionary first, so accessing the name via the dictionary does not trigger additional database queries.",
+  "suggested_fix": ""
+ },
+ "b90846326c65e601c6f48683e5e41d5d01fd42408896539e30908df6d7fe4ccd": {
+  "verdict": "ok",
+  "reason": "The customer relation is already eager-loaded using select_related.",
+  "suggested_fix": ""
+ },
+ "6a3bbe7cfd180dff7088ae26c2db2d91b2f9decab1f325021aff293810102cac": {
+  "verdict": "ok",
+  "reason": "The code accesses the customer_id field directly from the Order model, which is a database column and does not trigger an additional query.",
+  "suggested_fix": ""
+ },
+ "ad53d8b402a597efc65f4dc7a4c62f004d9fcc62e895ed72b932be29419a0b0c": {
+  "verdict": "ok",
+  "reason": "The code only accesses values already present in the aggregated result set, so no additional database queries are triggered.",
+  "suggested_fix": ""
+ },
+ "79591c9d5c261dc5a639c993a1c41a434399db186436f054693797c90dea664b": {
+  "verdict": "ok",
+  "reason": "The select_related call already fetches the customer and address objects in a single join query.",
+  "suggested_fix": ""
+ },
+ "63065ddf4786840752ab52988829f3cc29f6983e1edac4901916c0116c6c9e3e": {
+  "verdict": "ok",
+  "reason": "The 'total' field is a column on the Order model and does not require an additional database query.",
+  "suggested_fix": ""
+ },
+ "d8bc9a6e9dcc592ddf4d7da99d88996da4d0404d7910dbf45f68e7b3cfef1840": {
+  "verdict": "ok",
+  "reason": "The snippet iterates over a dictionary or list from request data, which does not involve database queries.",
+  "suggested_fix": ""
+ },
+ "b523b2f33ddc93fb6628267687a89fcd0fd8d608e8ad5e912d3965668369537b": {
+  "verdict": "ok",
+  "reason": "The loop only modifies local object attributes and does not trigger database queries.",
+  "suggested_fix": ""
+ },
+ "8528c5fe89e5d90c5b56e887f536136a8f0545cfc208d24979398e0376b12367": {
+  "verdict": "ok",
+  "reason": "The code performs cache lookups rather than database queries, so it does not trigger N+1 database issues.",
+  "suggested_fix": ""
+ },
+ "7a773a84bce0efeb520202dab4a39e02849bcbdea87cc252b12d83fccd791737": {
+  "verdict": "ok",
+  "reason": "The code performs a dictionary lookup on a local object and does not interact with the database.",
+  "suggested_fix": ""
+ },
+ "20dcf07a1ece627991b96247717c693261e75aa9ac318c2d1e6104ebf5f66734": {
+  "verdict": "ok",
+  "reason": "The items are already prefetched into memory, so accessing o.items.all() does not trigger additional database queries.",
+  "suggested_fix": ""
+ }
+}
